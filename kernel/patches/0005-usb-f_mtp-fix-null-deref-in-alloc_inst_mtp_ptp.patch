@@ -1,0 +1,73 @@
+diff --git a/drivers/usb/gadget/function/f_mtp.c b/drivers/usb/gadget/function/f_mtp.c
+index 2d8d5e2..d316d51 100644
+--- a/drivers/usb/gadget/function/f_mtp.c
++++ b/drivers/usb/gadget/function/f_mtp.c
+@@ -1714,6 +1714,9 @@ static int __mtp_setup(struct mtp_instance *fi_mtp)
+ 	struct mtp_dev *dev;
+ 	int ret;
+ 
++	if (_mtp_dev)
++		return -EBUSY;
++
+ 	dev = kzalloc(sizeof(*dev), GFP_KERNEL);
+ 
+ 	if (fi_mtp != NULL)
+@@ -1723,6 +1726,7 @@ static int __mtp_setup(struct mtp_instance *fi_mtp)
+ 		return -ENOMEM;
+ 
+ 	spin_lock_init(&dev->lock);
++	mutex_init(&dev->read_mutex);
+ 	init_waitqueue_head(&dev->read_wq);
+ 	init_waitqueue_head(&dev->write_wq);
+ 	init_waitqueue_head(&dev->intr_wq);
+@@ -1739,19 +1743,19 @@ static int __mtp_setup(struct mtp_instance *fi_mtp)
+ 	INIT_WORK(&dev->send_file_work, send_file_work);
+ 	INIT_WORK(&dev->receive_file_work, receive_file_work);
+ 
+-	_mtp_dev = dev;
+-
+ 	ret = misc_register(&mtp_device);
+ 	if (ret)
+ 		goto err2;
+ 
++	_mtp_dev = dev;
+ 	mtp_debugfs_init();
+ 	return 0;
+ 
+ err2:
+ 	destroy_workqueue(dev->wq);
+ err1:
+-	_mtp_dev = NULL;
++	if (fi_mtp != NULL)
++		fi_mtp->dev = NULL;
+ 	kfree(dev);
+ 	printk(KERN_ERR "mtp gadget driver failed to initialize\n");
+ 	return ret;
+@@ -1859,18 +1863,24 @@ struct usb_function_instance *alloc_inst_mtp_ptp(bool mtp_config)
+ 	if (mtp_config) {
+ 		ret = mtp_setup_configfs(fi_mtp);
+ 		if (ret) {
++			kfree(fi_mtp->mtp_os_desc.group.default_groups);
+ 			kfree(fi_mtp);
+ 			pr_err("Error setting MTP\n");
+ 			return ERR_PTR(ret);
+ 		}
+-	} else
++	} else {
++		if (!_mtp_dev) {
++			kfree(fi_mtp->mtp_os_desc.group.default_groups);
++			kfree(fi_mtp);
++			pr_err("Error setting PTP: MTP not initialized\n");
++			return ERR_PTR(-ENODEV);
++		}
+ 		fi_mtp->dev = _mtp_dev;
++	}
+ 
+ 	config_group_init_type_name(&fi_mtp->func_inst.group,
+ 					"", &mtp_func_type);
+ 
+-	mutex_init(&fi_mtp->dev->read_mutex);
+-
+ 	return  &fi_mtp->func_inst;
+ }
+ EXPORT_SYMBOL_GPL(alloc_inst_mtp_ptp);

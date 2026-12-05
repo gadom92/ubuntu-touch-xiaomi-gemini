@@ -1,0 +1,18 @@
+diff --git a/drivers/base/firmware_class.c b/drivers/base/firmware_class.c
+index 991d07b..8c97171 100644
+--- a/drivers/base/firmware_class.c
++++ b/drivers/base/firmware_class.c
+@@ -312,7 +312,12 @@ static const char * const fw_path[] = {
+ 	"/lib/firmware/updates",
+ 	"/lib/firmware/" UTS_RELEASE,
+ 	"/lib/firmware",
+-	"/lib64/firmware"
++	"/lib64/firmware",
++	"/vendor/firmware",
++	"/vendor/firmware_mnt/image",
++	"/android/vendor/firmware",
++	"/android/vendor/firmware_mnt/image",
++	"/firmware/image"
+ };
+ 
+ /*
