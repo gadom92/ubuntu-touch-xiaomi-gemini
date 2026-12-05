@@ -37,16 +37,10 @@ Skrypt automatycznie:
 
 1. Upewnij się, że na telefonie działa **LineageOS 21** (nie formatuj partycji `cust` / `/vendor`!).
 2. Uruchom telefon w **TWRP** → *Wipe → Format Data* (wyłącz szyfrowanie Androida; upewnij się, że `/data` to `ext4`).
-3. Wgraj `out/ubuntu.img` jako obraz rootfs na `/data` lub na partycję `system`:
-   - **Opcja A (na `/data/ubuntu.img` przez TWRP — najbezpieczniejsza do testów):**
-     ```bash
-     adb push out/ubuntu.img /data/ubuntu.img
-     ```
-   - **Opcja B (przez fastboot na partycję `system` — wymaga zamiany na sparse przez `img2simg`):**
-     ```bash
-     img2simg out/ubuntu.img out/ubuntu.simg
-     fastboot flash system out/ubuntu.simg
-     ```
+3. Wgraj `out/ubuntu.img` (5 GiB, obraz raw ext4 — nie mieści się na fizycznej partycji `system` 3 GiB w Mi 5) bezpośrednio na `/data/ubuntu.img` w TWRP:
+   ```bash
+   adb push out/ubuntu.img /data/ubuntu.img
+   ```
 4. Uruchom telefon w trybie **fastboot** i wgraj `out/boot.img`:
    ```bash
    fastboot flash boot out/boot.img

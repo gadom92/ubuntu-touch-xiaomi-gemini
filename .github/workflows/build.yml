@@ -31,16 +31,8 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Free disk space on runner
-        run: |
-          df -h
-          sudo rm -rf \
-            /usr/share/dotnet \
-            /opt/ghc \
-            /usr/local/lib/android \
-            /usr/local/share/boost \
-            /opt/hostedtoolcache/CodeQL
-          df -h
+      - name: Check runner disk space
+        run: df -h
 
       - name: Install build dependencies
         run: |
@@ -87,7 +79,7 @@ jobs:
             ./build.sh
           fi
 
-      - name: Normalize raw & sparse rootfs images and generate checksums
+      - name: Normalize raw ubuntu.img and generate checksums
         run: |
           if [ ! -f out/ubuntu.img ] && [ -f out/system.img ]; then
             mv out/system.img out/ubuntu.img
@@ -96,12 +88,10 @@ jobs:
           if [ -f out/ubuntu.img ]; then
             file out/ubuntu.img
             if file out/ubuntu.img | grep -qi "Android sparse image"; then
-              echo ">>> out/ubuntu.img is already Android sparse; creating raw out/ubuntu.img and sparse out/ubuntu.simg..."
+              echo ">>> out/ubuntu.img is Android sparse; converting to raw ext4 for /data/ubuntu.img..."
               mv out/ubuntu.img out/ubuntu.simg
               simg2img out/ubuntu.simg out/ubuntu.img
-            else
-              echo ">>> out/ubuntu.img is raw ext4; converting to sparse out/ubuntu.simg for fastboot..."
-              img2simg out/ubuntu.img out/ubuntu.simg
+              rm -f out/ubuntu.simg
             fi
           fi
 
@@ -128,15 +118,5 @@ jobs:
           name: gemini-ubuntu-img-twrp-${{ github.run_number }}
           path: |
             out/ubuntu.img
-            out/SHA256SUMS.txt
-          retention-days: 14
-
-      - name: Upload ubuntu.simg (for fastboot flash system)
-        if: hashFiles('out/ubuntu.simg') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: gemini-ubuntu-simg-fastboot-${{ github.run_number }}
-          path: |
-            out/ubuntu.simg
             out/SHA256SUMS.txt
           retention-days: 14
