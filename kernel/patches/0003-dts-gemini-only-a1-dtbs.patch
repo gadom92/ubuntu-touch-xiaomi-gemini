@@ -1,11 +1,8 @@
 diff --git a/arch/arm/boot/dts/qcom/Makefile b/arch/arm/boot/dts/qcom/Makefile
-index 00000000..11111111 100644
+index 0153b22..5272f42 100644
 --- a/arch/arm/boot/dts/qcom/Makefile
 +++ b/arch/arm/boot/dts/qcom/Makefile
-@@ -26,14 +26,11 @@ msm8996pro-v1.1-auto-cdp-overlay.dtbo-base := msm8996pro-v1.1-auto.dtb
- else
- ifeq ($(CONFIG_MACH_XIAOMI_MSM8996),y)
- dtb-$(CONFIG_MACH_XIAOMI_A1) += \
+@@ -30,10 +30,7 @@ dtb-$(CONFIG_MACH_XIAOMI_A1) += \
  	a1-msm8996-v2-pmi8994-mtp.dtb \
  	a1-msm8996-v3-pmi8994-mtp.dtb \
  	a1-msm8996-v3.0-pmi8994-mtp.dtb \
