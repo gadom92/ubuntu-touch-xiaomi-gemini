@@ -80,7 +80,7 @@ jobs:
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             BUILD_FLASHABLE="${INPUT_FLASHABLE:-false}"
           elif [ "$EVENT_NAME" = "push" ]; then
-            if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -qE '^(overlay/|build\.sh|deviceinfo)'; then
+            if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -qE '^(overlay/|build\.sh)'; then
               BUILD_FLASHABLE="true"
             fi
           fi

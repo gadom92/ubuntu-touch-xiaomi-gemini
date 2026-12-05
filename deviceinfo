@@ -1,6 +1,6 @@
 # UBports deviceinfo for Xiaomi Mi 5 (gemini)
 # Base: LineageOS 22.2 (Android 15) static /vendor (cust partition) + Halium 15 + Ubuntu Touch 24.04
-# Kernel: Inkypen79/android_kernel_xiaomi_msm8996 (Linux 4.4.302)
+# Kernel: LineageOS/android_kernel_xiaomi_msm8996 (Linux 4.4.302)
 
 deviceinfo_name="Mi 5"
 deviceinfo_manufacturer="Xiaomi"
@@ -11,8 +11,8 @@ deviceinfo_arch="aarch64"
 deviceinfo_halium_version="15"
 deviceinfo_ubuntu_touch_release="24.04-2.x"
 
-# Kernel source (Linux 4.4.302 for MSM8996)
-deviceinfo_kernel_source="https://github.com/Inkypen79/android_kernel_xiaomi_msm8996.git"
+# Kernel source (Official LineageOS 22.2 Linux 4.4.302 for MSM8996)
+deviceinfo_kernel_source="https://github.com/LineageOS/android_kernel_xiaomi_msm8996.git"
 deviceinfo_kernel_source_branch="lineage-22.2"
 deviceinfo_kernel_defconfig="vendor/xiaomi/mi8996_defconfig vendor/xiaomi/gemini.config vendor/xiaomi/halium.config"
 deviceinfo_kernel_image_name="Image.gz-dtb"
@@ -23,7 +23,7 @@ deviceinfo_kernel_llvm_compile="true"
 deviceinfo_kernel_apply_overlay="false"
 
 # Kernel cmdline (LineageOS 22.2 msm8996-common + Ubuntu Touch / Halium 15 flags)
-deviceinfo_kernel_cmdline="androidboot.hardware=qcom ehci-hcd.park=3 lpm_levels.sleep_disabled=1 cma=32M@0-0xffffffff androidboot.boot_devices=soc/624000.ufshc firmware_class.path=/vendor/firmware_mnt/image loop.max_part=7 console=tty0 selinux=0 apparmor=1 security=apparmor systempart=/dev/disk/by-partlabel/system"
+deviceinfo_kernel_cmdline="androidboot.hardware=qcom ehci-hcd.park=3 lpm_levels.sleep_disabled=1 cma=32M@0-0xffffffff androidboot.boot_devices=soc/624000.ufshc firmware_class.path=/vendor/firmware_mnt/image loop.max_part=7 selinux=0 systempart=/dev/disk/by-partlabel/system"
 
 # Boot image header & flash offsets (verified against LineageOS 22.2 BoardConfigCommon.mk & UBports xiaomi-gemini)
 deviceinfo_bootimg_header_version="0"
