@@ -12,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       build_flashable:
-        description: "Build full flashable ubuntu.img (in addition to boot.img and device tarball)"
+        description: "Build full flashable ubuntu.img (uncheck for fast ~5 min kernel + boot.img only build)"
         required: false
-        default: true
+        default: false
         type: boolean
 
 concurrency:
@@ -30,6 +30,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Check runner disk space
         run: df -h
@@ -70,14 +72,34 @@ jobs:
 
       - name: Build port
         env:
-          BUILD_FLASHABLE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_flashable || (github.event_name == 'push') }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_FLASHABLE: ${{ inputs.build_flashable }}
         run: |
           chmod +x build.sh
+          BUILD_FLASHABLE="false"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            BUILD_FLASHABLE="${INPUT_FLASHABLE:-false}"
+          elif [ "$EVENT_NAME" = "push" ]; then
+            if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -qE '^(overlay/|build\.sh|deviceinfo)'; then
+              BUILD_FLASHABLE="true"
+            fi
+          fi
+
           if [ "$BUILD_FLASHABLE" = "true" ]; then
+            echo ">>> Running full build (kernel + boot.img + ubuntu.img)..."
             ./build.sh --flashable
           else
-            ./build.sh
+            echo ">>> Running fast kernel-only build (kernel + boot.img)..."
+            ./build.sh -k
           fi
+
+          echo ">>> Kernel & boot image size breakdown:"
+          ls -lh \
+            workdir/downloads/KERNEL_OBJ/arch/arm64/boot/Image \
+            workdir/downloads/KERNEL_OBJ/arch/arm64/boot/Image.gz \
+            workdir/downloads/KERNEL_OBJ/arch/arm64/boot/Image.gz-dtb \
+            workdir/downloads/halium-boot-ramdisk.img \
+            out/boot.img || true
 
       - name: Normalize raw ubuntu.img and generate checksums
         run: |
@@ -109,7 +131,7 @@ jobs:
             out/device_gemini.tar.xz
             out/SHA256SUMS.txt
           retention-days: 14
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Upload ubuntu.img (for TWRP /data/ubuntu.img)
         if: hashFiles('out/ubuntu.img') != ''
