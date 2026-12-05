@@ -19,7 +19,7 @@ Options:
   -o DIR          Output directory (default: out)
   -k              Build only kernel + boot.img
   -m              Run kernel menuconfig before compiling
-  --flashable     Also fetch UBports 24.04 rootfs + Halium 14 GSI and build out/ubuntu.img + out/boot.img
+  --flashable     Also fetch UBports 24.04 rootfs + Halium 15 GSI and build out/ubuntu.img + out/boot.img
   -h, --help      Show this help
 EOF
 }
@@ -80,7 +80,7 @@ if [ -f "$BUILD_DIR/tmp/partitions/boot.img" ]; then
 fi
 
 if $BUILD_FLASHABLE && ! $ONLY_KERNEL; then
-    echo ">>> Preparing Ubuntu Touch 24.04 + Halium 14 flashable image (out/ubuntu.img + out/boot.img)..."
+    echo ">>> Preparing Ubuntu Touch 24.04 + Halium 15 flashable image (out/ubuntu.img + out/boot.img)..."
     rm -rf "$BUILD_DIR/ota"
     mkdir -p "$BUILD_DIR/ota"
     ./build/prepare-fake-ota.sh "$OUT_DIR/device_${deviceinfo_codename}.tar.xz" "$BUILD_DIR/ota"

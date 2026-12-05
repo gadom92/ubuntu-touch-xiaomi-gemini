@@ -1,5 +1,5 @@
 #!/bin/sh
-# Post-mount device hacks for Xiaomi Mi 5 (gemini) on Ubuntu Touch 24.04 / Halium 14
+# Post-mount device hacks for Xiaomi Mi 5 (gemini) on Ubuntu Touch 24.04 / Halium 15
 
 # Wait for Android property service to come up
 i=0

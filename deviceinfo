@@ -1,5 +1,5 @@
 # UBports deviceinfo for Xiaomi Mi 5 (gemini)
-# Base: LineageOS 21 (Android 14) static /vendor (cust partition) + Halium 14 + Ubuntu Touch 24.04
+# Base: LineageOS 22.2 (Android 15) static /vendor (cust partition) + Halium 15 + Ubuntu Touch 24.04
 # Kernel: Inkypen79/android_kernel_xiaomi_msm8996 (Linux 4.4.302)
 
 deviceinfo_name="Mi 5"
@@ -8,7 +8,7 @@ deviceinfo_codename="gemini"
 deviceinfo_arch="aarch64"
 
 # Ubuntu Touch & Halium versions
-deviceinfo_halium_version="14"
+deviceinfo_halium_version="15"
 deviceinfo_ubuntu_touch_release="24.04-2.x"
 
 # Kernel source (Linux 4.4.302 for MSM8996)
@@ -22,14 +22,14 @@ deviceinfo_kernel_clang_compile="true"
 deviceinfo_kernel_llvm_compile="true"
 deviceinfo_kernel_apply_overlay="false"
 
-# Kernel cmdline (LineageOS 21 msm8996-common + Ubuntu Touch / Halium 14 flags)
+# Kernel cmdline (LineageOS 22.2 msm8996-common + Ubuntu Touch / Halium 15 flags)
 deviceinfo_kernel_cmdline="androidboot.hardware=qcom ehci-hcd.park=3 lpm_levels.sleep_disabled=1 cma=32M@0-0xffffffff androidboot.boot_devices=soc/624000.ufshc firmware_class.path=/vendor/firmware_mnt/image loop.max_part=7 console=tty0 selinux=0 apparmor=1 security=apparmor systempart=/dev/disk/by-partlabel/system"
 
-# Boot image header & flash offsets (verified against LineageOS 21 BoardConfigCommon.mk & UBports xiaomi-gemini)
+# Boot image header & flash offsets (verified against LineageOS 22.2 BoardConfigCommon.mk & UBports xiaomi-gemini)
 deviceinfo_bootimg_header_version="0"
 deviceinfo_bootimg_qcdt="false"
-deviceinfo_bootimg_os_version="14"
-deviceinfo_bootimg_os_patch_level="2024-11"
+deviceinfo_bootimg_os_version="15"
+deviceinfo_bootimg_os_patch_level="2025-04"
 deviceinfo_flash_pagesize="4096"
 deviceinfo_flash_offset_base="0x80000000"
 deviceinfo_flash_offset_kernel="0x00008000"
@@ -42,6 +42,6 @@ deviceinfo_ramdisk_compression="gzip"
 deviceinfo_rootfs_image_sector_size="4096"
 deviceinfo_use_overlaystore="true"
 
-# Ubuntu Touch 24.04-2.x rootfs + Halium 14 GSI + ext4 overhead exceeds Mi 5's 3072 MiB system
-# partition, so size ubuntu.img at 5120M (5 GiB) and deploy it to /data/ubuntu.img via TWRP.
+# Ubuntu Touch 24.04-2.x rootfs + Halium 15 GSI + ext4 overhead exceeds Mi 5's 3072 MiB system
+# partition, so size ubuntu.img at 5120M (5 GiB) and deploy it to /data/ubuntu.img via Recovery ADB.
 deviceinfo_system_partition_size="5120M"

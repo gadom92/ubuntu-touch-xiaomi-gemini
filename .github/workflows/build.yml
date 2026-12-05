@@ -1,4 +1,4 @@
-name: Build Ubuntu Touch 24.04 (Halium 14) - Xiaomi Mi 5 (gemini)
+name: Build Ubuntu Touch 24.04 (Halium 15) - Xiaomi Mi 5 (gemini)
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       build_flashable:
-        description: "Build full flashable ubuntu.img & ubuntu.simg (in addition to boot.img and device tarball)"
+        description: "Build full flashable ubuntu.img (in addition to boot.img and device tarball)"
         required: false
         default: true
         type: boolean
