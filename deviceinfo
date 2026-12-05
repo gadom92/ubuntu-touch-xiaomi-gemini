@@ -24,7 +24,7 @@ deviceinfo_kernel_apply_overlay="false"
 
 # Kernel cmdline (LineageOS 22.2 msm8996-common + Ubuntu Touch / Halium 15 flags)
 # Do NOT pass systempart=/dev/disk/by-partlabel/system when rootfs lives in /data/ubuntu.img!
-deviceinfo_kernel_cmdline="androidboot.hardware=qcom ehci-hcd.park=3 lpm_levels.sleep_disabled=1 cma=32M@0-0xffffffff androidboot.boot_devices=soc/624000.ufshc firmware_class.path=/vendor/firmware_mnt/image loop.max_part=7 selinux=0"
+deviceinfo_kernel_cmdline="androidboot.hardware=qcom ehci-hcd.park=3 lpm_levels.sleep_disabled=1 cma=32M@0-0xffffffff androidboot.boot_devices=soc/624000.ufshc firmware_class.path=/vendor/firmware_mnt/image loop.max_part=7 console=tty0 selinux=0"
 
 # Boot image header & flash offsets (verified against LineageOS 22.2 BoardConfigCommon.mk & UBports xiaomi-gemini)
 deviceinfo_bootimg_header_version="0"
