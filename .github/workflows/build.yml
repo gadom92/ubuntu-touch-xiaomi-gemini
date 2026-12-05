@@ -1,0 +1,142 @@
+name: Build Ubuntu Touch 24.04 (Halium 14) - Xiaomi Mi 5 (gemini)
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "README.md"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      build_flashable:
+        description: "Build full flashable ubuntu.img & ubuntu.simg (in addition to boot.img and device tarball)"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build kernel, boot.img & rootfs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Free disk space on runner
+        run: |
+          df -h
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/lib/android \
+            /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            android-sdk-libsparse-utils \
+            bc \
+            bison \
+            build-essential \
+            ca-certificates \
+            cpio \
+            curl \
+            device-tree-compiler \
+            dosfstools \
+            e2fsprogs \
+            fakeroot \
+            file \
+            flex \
+            git \
+            jq \
+            kmod \
+            libelf-dev \
+            libncurses-dev \
+            libssl-dev \
+            lz4 \
+            parted \
+            python-is-python3 \
+            python3 \
+            rsync \
+            sudo \
+            unzip \
+            wget \
+            xz-utils \
+            zstd
+
+      - name: Build port
+        env:
+          BUILD_FLASHABLE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_flashable || (github.event_name == 'push') }}
+        run: |
+          chmod +x build.sh
+          if [ "$BUILD_FLASHABLE" = "true" ]; then
+            ./build.sh --flashable
+          else
+            ./build.sh
+          fi
+
+      - name: Normalize raw & sparse rootfs images and generate checksums
+        run: |
+          if [ ! -f out/ubuntu.img ] && [ -f out/system.img ]; then
+            mv out/system.img out/ubuntu.img
+          fi
+
+          if [ -f out/ubuntu.img ]; then
+            file out/ubuntu.img
+            if file out/ubuntu.img | grep -qi "Android sparse image"; then
+              echo ">>> out/ubuntu.img is already Android sparse; creating raw out/ubuntu.img and sparse out/ubuntu.simg..."
+              mv out/ubuntu.img out/ubuntu.simg
+              simg2img out/ubuntu.simg out/ubuntu.img
+            else
+              echo ">>> out/ubuntu.img is raw ext4; converting to sparse out/ubuntu.simg for fastboot..."
+              img2simg out/ubuntu.img out/ubuntu.simg
+            fi
+          fi
+
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          ls -lh out/
+          cat out/SHA256SUMS.txt
+          df -h
+
+      - name: Upload boot.img & device tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-boot-and-device-${{ github.run_number }}
+          path: |
+            out/boot.img
+            out/device_gemini.tar.xz
+            out/SHA256SUMS.txt
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload ubuntu.img (for TWRP /data/ubuntu.img)
+        if: hashFiles('out/ubuntu.img') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-ubuntu-img-twrp-${{ github.run_number }}
+          path: |
+            out/ubuntu.img
+            out/SHA256SUMS.txt
+          retention-days: 14
+
+      - name: Upload ubuntu.simg (for fastboot flash system)
+        if: hashFiles('out/ubuntu.simg') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-ubuntu-simg-fastboot-${{ github.run_number }}
+          path: |
+            out/ubuntu.simg
+            out/SHA256SUMS.txt
+          retention-days: 14
