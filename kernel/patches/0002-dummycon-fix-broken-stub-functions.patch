@@ -1,0 +1,26 @@
+diff --git a/drivers/video/console/dummycon.c b/drivers/video/console/dummycon.c
+index 04e75d5e..cbdc020f 100644
+--- a/drivers/video/console/dummycon.c
++++ b/drivers/video/console/dummycon.c
+@@ -91,7 +91,7 @@ static int dummycon_font_copy(struct vc_data *vc, int a)
+     return 0;
+ }
+ 
+-static void con_bmove(struct vc_data *vc, int a, int b, int c, int d, int e, intf)
++static void con_bmove(struct vc_data *vc, int a, int b, int c, int d, int e, int f)
+ {
+ }
+ 
+@@ -115,9 +115,9 @@ const struct consw dummy_con = {
+     .owner =		THIS_MODULE,
+     .con_startup =	dummycon_startup,
+     .con_init =		dummycon_init,
+-    .con_bmove =	DUMMY,
+-    .con_set_palette =	DUMMY,
+-    .con_scrolldelta =	DUMMY,
++    .con_bmove =	con_bmove,
++    .con_set_palette =	con_set_palette,
++    .con_scrolldelta =	con_scrolldelta,
+     .con_deinit =	dummycon_deinit,
+     .con_clear =	dummycon_clear,
+     .con_putc =		dummycon_putc,

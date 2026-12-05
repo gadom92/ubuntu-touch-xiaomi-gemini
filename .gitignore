@@ -1,0 +1,6 @@
+build/
+workdir/
+out/
+*.ref
+check-kernel-config
+mer_verify_kernel_config

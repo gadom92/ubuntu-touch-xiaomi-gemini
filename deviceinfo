@@ -1,0 +1,46 @@
+# UBports deviceinfo for Xiaomi Mi 5 (gemini)
+# Base: LineageOS 21 (Android 14) static /vendor (cust partition) + Halium 14 + Ubuntu Touch 24.04
+# Kernel: Inkypen79/android_kernel_xiaomi_msm8996 (Linux 4.4.302)
+
+deviceinfo_name="Mi 5"
+deviceinfo_manufacturer="Xiaomi"
+deviceinfo_codename="gemini"
+deviceinfo_arch="aarch64"
+
+# Ubuntu Touch & Halium versions
+deviceinfo_halium_version="14"
+deviceinfo_ubuntu_touch_release="24.04-2.x"
+
+# Kernel source (Linux 4.4.302 for MSM8996)
+deviceinfo_kernel_source="https://github.com/Inkypen79/android_kernel_xiaomi_msm8996.git"
+deviceinfo_kernel_source_branch="lineage-22.2"
+deviceinfo_kernel_defconfig="vendor/xiaomi/mi8996_defconfig vendor/xiaomi/gemini.config vendor/xiaomi/halium.config"
+deviceinfo_kernel_image_name="Image.gz-dtb"
+
+# Compiler settings (Clang + LLVM supported by Inkypen79 4.4.302 kernel)
+deviceinfo_kernel_clang_compile="true"
+deviceinfo_kernel_llvm_compile="true"
+deviceinfo_kernel_apply_overlay="false"
+
+# Kernel cmdline (LineageOS 21 msm8996-common + Ubuntu Touch / Halium 14 flags)
+deviceinfo_kernel_cmdline="androidboot.hardware=qcom ehci-hcd.park=3 lpm_levels.sleep_disabled=1 cma=32M@0-0xffffffff androidboot.boot_devices=soc/624000.ufshc firmware_class.path=/vendor/firmware_mnt/image loop.max_part=7 console=tty0 selinux=0 apparmor=1 security=apparmor systempart=/dev/disk/by-partlabel/system"
+
+# Boot image header & flash offsets (verified against LineageOS 21 BoardConfigCommon.mk & UBports xiaomi-gemini)
+deviceinfo_bootimg_header_version="0"
+deviceinfo_bootimg_qcdt="false"
+deviceinfo_bootimg_os_version="14"
+deviceinfo_bootimg_os_patch_level="2024-11"
+deviceinfo_flash_pagesize="4096"
+deviceinfo_flash_offset_base="0x80000000"
+deviceinfo_flash_offset_kernel="0x00008000"
+deviceinfo_flash_offset_ramdisk="0x01000000"
+deviceinfo_flash_offset_second="0x00f00000"
+deviceinfo_flash_offset_tags="0x00000100"
+
+# Ramdisk & RootFS layout (Mi 5 uses UFS storage with 4096-byte sectors)
+deviceinfo_ramdisk_compression="gzip"
+deviceinfo_rootfs_image_sector_size="4096"
+deviceinfo_use_overlaystore="true"
+
+# System partition on Mi 5 is 3221225472 bytes (3072 MiB); keep rootfs slightly below limit
+deviceinfo_system_partition_size="2950M"

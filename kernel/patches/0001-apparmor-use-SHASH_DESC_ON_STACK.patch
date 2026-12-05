@@ -1,0 +1,56 @@
+diff --git a/security/apparmor/crypto.c b/security/apparmor/crypto.c
+index 532471d0..592b07f3 100644
+--- a/security/apparmor/crypto.c
++++ b/security/apparmor/crypto.c
+@@ -32,10 +32,6 @@ unsigned int aa_hash_size(void)
+ int aa_calc_profile_hash(struct aa_profile *profile, u32 version, void *start,
+ 			 size_t len)
+ {
+-	struct {
+-		struct shash_desc shash;
+-		char ctx[crypto_shash_descsize(apparmor_tfm)];
+-	} desc;
+ 	int error = -ENOMEM;
+ 	u32 le32_version = cpu_to_le32(version);
+ 
+@@ -46,21 +42,25 @@ int aa_calc_profile_hash(struct aa_profile *profile, u32 version, void *start,
+ 	if (!profile->hash)
+ 		goto fail;
+ 
+-	desc.shash.tfm = apparmor_tfm;
+-	desc.shash.flags = 0;
+-
+-	error = crypto_shash_init(&desc.shash);
+-	if (error)
+-		goto fail;
+-	error = crypto_shash_update(&desc.shash, (u8 *) &le32_version, 4);
+-	if (error)
+-		goto fail;
+-	error = crypto_shash_update(&desc.shash, (u8 *) start, len);
+-	if (error)
+-		goto fail;
+-	error = crypto_shash_final(&desc.shash, profile->hash);
+-	if (error)
+-		goto fail;
++	{
++		SHASH_DESC_ON_STACK(desc, apparmor_tfm);
++
++		desc->tfm = apparmor_tfm;
++		desc->flags = 0;
++
++		error = crypto_shash_init(desc);
++		if (error)
++			goto fail;
++		error = crypto_shash_update(desc, (u8 *) &le32_version, 4);
++		if (error)
++			goto fail;
++		error = crypto_shash_update(desc, (u8 *) start, len);
++		if (error)
++			goto fail;
++		error = crypto_shash_final(desc, profile->hash);
++		if (error)
++			goto fail;
++	}
+ 
+ 	return 0;
+ 

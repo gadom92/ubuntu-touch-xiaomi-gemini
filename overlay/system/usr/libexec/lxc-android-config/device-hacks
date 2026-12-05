@@ -1,0 +1,26 @@
+#!/bin/sh
+# Post-mount device hacks for Xiaomi Mi 5 (gemini) on Ubuntu Touch 24.04 / Halium 14
+
+# Wait for Android property service to come up
+i=0
+while [ ! -e /dev/socket/property_service ] && [ "$i" -lt 100 ]; do
+    sleep 0.1
+    i=$((i + 1))
+done
+
+# Trigger Qualcomm IPA firmware load (required for mobile data on MSM8996)
+if [ -e /dev/ipa ] && [ -f /vendor/firmware/ipa_fws.mdt -o -f /vendor/firmware_mnt/image/ipa_fws.mdt ]; then
+    echo 1 > /dev/ipa 2>/dev/null || true
+fi
+
+# Ensure qcacld-2.0 Wi-Fi driver initializes in STA mode
+if [ -w /sys/module/wlan/parameters/fwpath ]; then
+    echo sta > /sys/module/wlan/parameters/fwpath 2>/dev/null || true
+fi
+
+# Inform urfkill / NetworkManager about the Wi-Fi interface name if present
+if [ -d /sys/class/net/wlan0 ]; then
+    setprop wifi.interface wlan0 2>/dev/null || true
+elif [ -d /sys/class/net/wlp1s0 ]; then
+    setprop wifi.interface wlp1s0 2>/dev/null || true
+fi
