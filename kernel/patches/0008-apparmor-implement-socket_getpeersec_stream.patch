@@ -1,0 +1,96 @@
+From: Ubuntu Touch Xiaomi Mi 5 Port <port@ubports.com>
+Subject: [PATCH] apparmor: implement socket_getpeersec_stream for SO_PEERSEC
+
+Stock Linux 4.4 AppArmor does not implement the socket_getpeersec_stream
+LSM hook. On Ubuntu Touch 24.04, dbus-daemon queries SO_PEERSEC on AF_UNIX
+sockets to populate LinuxSecurityLabel in GetConnectionCredentials. Without
+it, media-hub-server receives an empty security label, throws
+"apparmor::Context cannot be created for empty name", and breaks Camera
+and media playback.
+
+Implement apparmor_socket_getpeersec_stream using sk->sk_peer_cred and
+aa_getprocattr, stripping the trailing newline (without including a
+terminating NUL in optlen, matching upstream Linux AppArmor).
+
+Signed-off-by: Ubuntu Touch Xiaomi Mi 5 Port <port@ubports.com>
+---
+ security/apparmor/lsm.c | 49 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 49 insertions(+)
+
+diff --git a/security/apparmor/lsm.c b/security/apparmor/lsm.c
+index 1111111..2222222 100644
+--- a/security/apparmor/lsm.c
++++ b/security/apparmor/lsm.c
+@@ -605,6 +605,62 @@ static int apparmor_task_setrlimit(struct task_struct *task,
+ 	return error;
+ }
+ 
++#ifdef CONFIG_SECURITY_NETWORK
++static int apparmor_socket_getpeersec_stream(struct socket *sock,
++					     char __user *optval,
++					     int __user *optlen,
++					     unsigned len)
++{
++	struct sock *sk = sock->sk;
++	const struct cred *peer_cred;
++	struct aa_profile *profile;
++	char *name = NULL;
++	int slen, error = 0;
++
++	if (!sk || sk->sk_family != PF_UNIX)
++		return -ENOPROTOOPT;
++
++	spin_lock(&sk->sk_peer_lock);
++	peer_cred = sk->sk_peer_cred;
++	if (peer_cred)
++		get_cred(peer_cred);
++	spin_unlock(&sk->sk_peer_lock);
++
++	if (!peer_cred)
++		return -ENOPROTOOPT;
++
++	if (!cred_cxt(peer_cred)) {
++		put_cred(peer_cred);
++		return -ENOPROTOOPT;
++	}
++
++	profile = aa_get_newest_profile(aa_cred_profile(peer_cred));
++	put_cred(peer_cred);
++
++	slen = aa_getprocattr(profile, &name);
++	aa_put_profile(profile);
++	if (slen < 0)
++		return slen;
++
++	/* Strip trailing newline; do not include NUL in slen (upstream ABI) */
++	if (slen > 0 && name[slen - 1] == '\n')
++		slen--;
++
++	if (slen > len) {
++		error = -ERANGE;
++	} else if (copy_to_user(optval, name, slen)) {
++		error = -EFAULT;
++		goto out;
++	}
++
++	if (put_user(slen, optlen))
++		error = -EFAULT;
++out:
++	kfree(name);
++	return error;
++}
++#endif
++
+ static struct security_hook_list apparmor_hooks[] = {
+ 	LSM_HOOK_INIT(ptrace_access_check, apparmor_ptrace_access_check),
+ 	LSM_HOOK_INIT(ptrace_traceme, apparmor_ptrace_traceme),
+@@ -645,6 +701,9 @@ static struct security_hook_list apparmor_hooks[] = {
+ 	LSM_HOOK_INIT(bprm_secureexec, apparmor_bprm_secureexec),
+ 
+ 	LSM_HOOK_INIT(task_setrlimit, apparmor_task_setrlimit),
++#ifdef CONFIG_SECURITY_NETWORK
++	LSM_HOOK_INIT(socket_getpeersec_stream, apparmor_socket_getpeersec_stream),
++#endif
+ };
+ 
+ /*
