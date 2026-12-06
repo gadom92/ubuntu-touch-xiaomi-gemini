@@ -1,0 +1,12 @@
+[Unit]
+Description=Xiaomi Mi 5 capacitive button backlight and Back-key helper
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/gemini-button-backlight.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Xiaomi Mi 5 read-only UI and Waydroid runtime tweaks
+After=local-fs.target
+Before=lightdm.service display-manager.service multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/gemini-ui-tweaks.py
+
+[Install]
+WantedBy=multi-user.target

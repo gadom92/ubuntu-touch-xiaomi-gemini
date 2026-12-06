@@ -41,7 +41,9 @@ deviceinfo_flash_offset_tags="0x00000100"
 # Ramdisk & RootFS layout (Mi 5 uses UFS storage with 4096-byte sectors)
 deviceinfo_ramdisk_compression="gzip"
 deviceinfo_rootfs_image_sector_size="4096"
-deviceinfo_use_overlaystore="true"
+# Unpack overlay/system/ directly into / (usrmerge mode) so udev rules (cust->vendor),
+# deviceinfo YAML, and early systemd drop-ins are active at PID 1 / before mount-android-partitions.
+deviceinfo_use_overlaystore=""
 
 # Ubuntu Touch 24.04-2.x rootfs + Halium 15 GSI + ext4 overhead exceeds Mi 5's 3072 MiB system
 # partition, so size ubuntu.img at 5120M (5 GiB) and deploy it to /data/ubuntu.img via Recovery ADB.
