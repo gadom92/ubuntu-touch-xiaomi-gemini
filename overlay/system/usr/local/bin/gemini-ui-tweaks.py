@@ -252,12 +252,20 @@ def main() -> int:
         "waydroid-lxc.py",
         [
             (
+                '    # Mount host permissions\n    make_entry(tools.config.defaults["host_perms"],\n               "vendor/etc/host-permissions", options="bind,optional 0 0")',
+                '    # Mount host permissions\n    if args.vendor_type != "MAINLINE":\n        make_entry(tools.config.defaults["host_perms"],\n                   "vendor/etc/host-permissions", options="bind,optional 0 0")',
+            ),
+            (
                 '    gralloc = find_hal("gralloc")',
                 '    gralloc = None if args.vendor_type == "MAINLINE" else find_hal("gralloc")',
             ),
             (
                 '    vulkan = find_hal("vulkan")',
                 '    vulkan = None if args.vendor_type == "MAINLINE" else find_hal("vulkan")',
+            ),
+            (
+                '            gralloc = "default"\n            egl = "swiftshader"',
+                '            gralloc = "default"\n            egl = "swiftshader"\n            props.append("debug.sf.nobootanimation=1")',
             ),
         ],
     )
