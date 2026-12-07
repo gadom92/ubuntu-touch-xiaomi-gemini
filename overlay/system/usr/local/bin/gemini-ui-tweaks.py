@@ -224,8 +224,42 @@ def main() -> int:
         "waydroid-initializer.py",
         [(
             "for vendor in [device_codename, get_vendor_type(args)]:",
-            'for vendor in [device_codename, get_vendor_type(args), "HALIUM_13"]:',
+            'for vendor in [device_codename, get_vendor_type(args), "MAINLINE"]:',
         )],
+    )
+
+    bind_patch(
+        "/usr/lib/waydroid/tools/helpers/drivers.py",
+        "waydroid-drivers.py",
+        [
+            ("                args.BINDER_DRIVER = node\n", "                args.BINDER_DRIVER = node\n                break\n"),
+            ("                args.VNDBINDER_DRIVER = node\n", "                args.VNDBINDER_DRIVER = node\n                break\n"),
+            ("                args.HWBINDER_DRIVER = node\n", "                args.HWBINDER_DRIVER = node\n                break\n"),
+        ],
+    )
+
+    bind_patch(
+        "/usr/lib/waydroid/tools/helpers/images.py",
+        "waydroid-images.py",
+        [(
+            "        if os.path.isdir(egl_path):",
+            '        if tools.config.load(args)["waydroid"].get("vendor_type") != "MAINLINE" and os.path.isdir(egl_path):',
+        )],
+    )
+
+    bind_patch(
+        "/usr/lib/waydroid/tools/helpers/lxc.py",
+        "waydroid-lxc.py",
+        [
+            (
+                '    gralloc = find_hal("gralloc")',
+                '    gralloc = None if args.vendor_type == "MAINLINE" else find_hal("gralloc")',
+            ),
+            (
+                '    vulkan = find_hal("vulkan")',
+                '    vulkan = None if args.vendor_type == "MAINLINE" else find_hal("vulkan")',
+            ),
+        ],
     )
 
     return 0

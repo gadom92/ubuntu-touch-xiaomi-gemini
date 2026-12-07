@@ -11,7 +11,7 @@ Port **Ubuntu Touch 24.04 (`24.04-2.x`) + Halium 15** na **Xiaomi Mi 5 (`gemini`
 - **Aparat (przedni i tylny + `media-hub` z łatką AppArmor `SO_PEERSEC`)** — działa
 - **OpenStore i aplikacje Click (AppArmor włączony domyślnie)** — działa
 - **Przyciski fizyczne + dolne przyciski pojemnościowe (Home / Ostatnie / Wstecz) + podświetlenie LED** — działa (z automatycznym wygaszaniem LED po 4 s / wyłączeniu ekranu)
-- **Waydroid** — obsługiwany (`anbox-binder`, `anbox-hwbinder`, `anbox-vndbinder` + automatyczny fallback `HALIUM_13` w `initializer.py`)
+- **Waydroid** — działa! (`anbox-binder`, `anbox-hwbinder`, `anbox-vndbinder` + automatyczny tryb `MAINLINE` + `swiftshader` w `gemini-ui-tweaks.py`)
 - **Modem / SIM** — przygotowana konfiguracja RIL (`ofono`), do przetestowania z kartą SIM
 
 ## Wymagania na telefonie (baza `/vendor`)
